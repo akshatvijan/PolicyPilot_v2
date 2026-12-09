@@ -1,0 +1,194 @@
+
+document_analysis_task:
+  description: >
+    Analyze the COMPLETE uploaded HR policy document carefully.
+
+    Extract the following five required metadata fields:
+
+    1. title
+       - Look at the document title, first page and main headings.
+       - Identify the actual policy name.
+       - Do not use a random section heading as the title.
+
+    2. country
+       - Check the document title, introduction, scope and policy body.
+       - Identify the country or country-specific entity covered.
+       - For example, "employees assigned to the India entity"
+         indicates India as the policy country.
+
+    3. version
+       - Look for version numbers, revision numbers or document versions.
+       - Check the header, footer and document information.
+       - Do not create a version if none is available.
+
+    4. effective_date
+       - Look for effective date, commencement date or date
+         from which the policy becomes applicable.
+       - Do not confuse the effective date with the upload date
+         or document creation date.
+       - If unavailable, return null.
+
+    5. audience
+       - Identify who the policy applies to.
+       - Check the scope, eligibility criteria and policy content.
+       - Examples include all employees, managers, HR personnel
+         or employees assigned to a particular country entity.
+       - Do not automatically assume that every policy applies
+         to all employees.
+
+    IMPORTANT EXTRACTION RULES:
+
+    - Examine the entire document before extracting metadata.
+    - Do not rely only on the first paragraph.
+    - Information may appear in headings, tables, headers,
+      footers or introductory sections.
+    - Use information explicitly supported by the document.
+    - You may identify an entity's country when the document
+      clearly establishes that country-specific scope.
+    - If information cannot be established, return null.
+    - Add every null or unavailable required field to missing_fields.
+    - Never invent metadata.
+
+    Also extract:
+    - Document sections and subsections.
+    - Important policy clauses.
+    - Employee eligibility criteria.
+    - Employee responsibilities.
+    - Manager and HR responsibilities, wherever mentioned.
+
+    Return the result in a structured format with these exact fields:
+
+    {
+      "title": "string or null",
+      "country": "string or null",
+      "version": "string or null",
+      "effective_date": "YYYY-MM-DD or null",
+      "audience": "string or null",
+      "missing_fields": [],
+      "sections": ["string (concise section titles)"],
+      "eligibility_criteria": ["string"],
+      "responsibilities": ["string"],
+      "issues": ["string"]
+    }
+
+    DOCUMENT CONTENT:
+    {document_content}
+
+    POLICY METADATA:
+    {policy_metadata}
+
+  expected_output: >
+    A valid structured PolicyMetadata result containing all five
+    required metadata fields, missing_fields, sections,
+    eligibility criteria, responsibilities and issues.
+    Return null for unavailable information.
+    Do not include explanations outside the structured result.
+
+  agent: document_analyzer
+
+
+query_retrieval_task:
+  description: >
+    Retrieve relevant active HR policy chunks to answer the following
+    question for an employee with country "{employee_country}" and
+    role "{employee_role}".
+
+    Employee Question:
+    {employee_question}
+
+    Use the HR Policy Retrieval Tool to search for relevant evidence.
+    Do not invent policy text or bypass role or country restrictions.
+    If the employee's role is "employee", do not include manager-only
+    procedures, manager responsibilities, or manager-restricted clauses.
+
+  expected_output: >
+    A clearly labeled "### Retrieved Policy Evidence" section containing
+    the retrieved policy chunks with source metadata (document_id, country,
+    version, effective_date, audience, source, page_number, and policy_text),
+    or an explicit statement under that heading that no applicable policy
+    evidence was found.
+
+
+hr_policy_answer_task:
+  description: >
+    Answer the employee's HR policy question using ONLY the retrieved
+    policy evidence from the retrieval task.
+
+    Employee Context:
+    - Country: {employee_country}
+    - Role: {employee_role}
+
+    Employee Question:
+    {employee_question}
+
+    STRICT RULES:
+    - Answer strictly from the retrieved evidence. Never invent details.
+    - Explicitly include any eligibility conditions, scope, or disclaimers
+      stated in the retrieved clause (for example, full-time employee
+      eligibility or sample/demo policy notices if present).
+    - If the employee role is "employee", NEVER disclose or summarize
+      manager-only guidance, manager operational procedures, or
+      manager responsibilities.
+    - If the question asks for manager-only policies or procedures and the
+      employee role is "employee", or if no relevant employee-accessible
+      evidence was retrieved, clearly explain that no applicable policy
+      information is available for their role.
+    - Include clear citations (source, version, effective date, page number)
+      when answering from retrieved policy evidence. Do not extrapolate
+      from sections that were not retrieved.
+
+  expected_output: >
+    Start your response with the exact heading "### HR Policy Expert Answer"
+    on the first line, followed by a clear, accurate, employee-friendly HR
+    policy response grounded in the retrieved evidence with citations and
+    stated conditions, or a clear explanation that no applicable policy
+    evidence is available for the employee's role.
+
+
+compliance_review_task:
+  description: >
+    In the context you receive, there are TWO sections:
+    1. "### Retrieved Policy Evidence" (from the retrieval task).
+    2. "### HR Policy Expert Answer" (from the answer task).
+
+    Review the "### HR Policy Expert Answer" section against the
+    "### Retrieved Policy Evidence" section and the employee's context.
+    Do NOT treat "### HR Policy Expert Answer" as part of the retrieved
+    evidence, and never claim no answer was provided when "### HR Policy
+    Expert Answer" (or any answer text after the retrieved evidence) is
+    present.
+
+    Employee Context:
+    - Country: {employee_country}
+    - Role: {employee_role}
+
+    Employee Question:
+    {employee_question}
+
+    Verify:
+    1. Every factual claim, condition, and citation (country, version,
+       effective date, source) is supported by the retrieved evidence.
+    2. If the employee role is "employee", the answer does NOT contain
+       any manager-only policies, manager operational instructions, or
+       manager responsibilities.
+    3. If no evidence was found and the answer clearly states that no
+       applicable policy information is available for the employee's role
+       without inventing facts or exposing restricted details, that is
+       compliant.
+    4. Do NOT mark NEEDS_REVISION solely because 0-based vs 1-based page
+       numbering differs (e.g., metadata page 0 vs text Page 1), or because
+       other unretrieved/restricted sections (such as manager workflows)
+       are omitted due to role filtering, as long as the answered facts,
+       conditions, citations, and role boundaries are accurate.
+    5. Any unsupported claim, wrong country/version, or exposure of
+       manager-only information to an "employee" must fail review.
+
+    End your report with an explicit line:
+    Review Status: APPROVED
+    or
+    Review Status: NEEDS_REVISION
+
+  expected_output: >
+    A compliance review report checking grounding, citations, country,
+    version, and role access compliance, ending with either
+    "Review Status: APPROVED" or "Review Status: NEEDS_REVISION".

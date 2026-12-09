@@ -1,0 +1,38 @@
+[project]
+name = "policy_pilot"
+version = "0.1.0"
+description = "policy_pilot using crewAI"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "crewai[tools,litellm]>=1.15.50,<2.0.0",
+    "docx2txt>=0.9",
+    "fastapi>=0.162.5",
+    "langchain-community>=0.4.2",
+    "langchain-milvus>=0.4.0",
+    "langchain-text-splitters>=1.1.3",
+    "milvus-lite==3.2.2",
+    "pymilvus==3.0.4",
+    "pypdf>=7.2.0",
+    "pytest>=9.2.0",
+    "python-multipart>=0.0.32",
+    "sentence-transformers>=6.3.0",
+    "streamlit>=1.65.0",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+policy_pilot = "policy_pilot.main:run"
+run_crew = "policy_pilot.main:run"
+train = "policy_pilot.main:train"
+replay = "policy_pilot.main:replay"
+test = "policy_pilot.main:test"
+run_with_trigger = "policy_pilot.main:run_with_trigger"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.crewai]
+type = "crew"
+project_id = "7cdbc323-6da0-4f39-b4e6-685708cf89e7"
