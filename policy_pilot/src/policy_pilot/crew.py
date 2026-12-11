@@ -5,6 +5,13 @@ from crewai.project import CrewBase, agent, crew, task
 from policy_pilot.tools.policy_retrieval_tool import create_retrieval_tool
 
 
+class ReActLLM(LLM):
+    """LLM wrapper that uses CrewAI ReAct tool parsing instead of native tool calls."""
+
+    def supports_function_calling(self) -> bool:
+        return False
+
+
 @CrewBase
 class PolicyPilot:
 
@@ -14,7 +21,15 @@ class PolicyPilot:
     
 
     llm = LLM(
-        model="groq/openai/gpt-oss-20b",
+        model="groq/qwen/qwen3.8-27b",
+        temperature=0.2,
+        max_tokens=8192,
+        timeout=120,
+        max_retries=3
+    )
+
+    react_llm = ReActLLM(
+        model="groq/qwen/qwen3.8-27b",
         temperature=0.2,
         max_tokens=8192,
         timeout=120,
@@ -55,7 +70,7 @@ class PolicyPilot:
         return Agent(
             config=self.agents_config["query_retrieval"],
             tools=[self.retrieval_tool],
-            llm=self.llm,
+            llm=self.react_llm,
             verbose=True
         )
 

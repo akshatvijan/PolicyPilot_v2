@@ -125,7 +125,10 @@ hr_policy_answer_task:
     - Answer strictly from the retrieved evidence. Never invent details.
     - Explicitly include any eligibility conditions, scope, or disclaimers
       stated in the retrieved clause (for example, full-time employee
-      eligibility or sample/demo policy notices if present).
+      eligibility or sample/demo policy notices if present). If the
+      retrieved policy is marked as a sample or demo policy, still answer
+      the question directly using the figures and rules in that policy
+      while briefly noting the sample/demo notice.
     - If the employee role is "employee", NEVER disclose or summarize
       manager-only guidance, manager operational procedures, or
       manager responsibilities.
@@ -136,6 +139,7 @@ hr_policy_answer_task:
     - Include clear citations (source, version, effective date, page number)
       when answering from retrieved policy evidence. Do not extrapolate
       from sections that were not retrieved.
+    - Keep the response concise and direct (under 150 words).
 
   expected_output: >
     Start your response with the exact heading "### HR Policy Expert Answer"
@@ -187,6 +191,8 @@ compliance_review_task:
     Review Status: APPROVED
     or
     Review Status: NEEDS_REVISION
+
+    Keep the review concise (under 100 words).
 
   expected_output: >
     A compliance review report checking grounding, citations, country,

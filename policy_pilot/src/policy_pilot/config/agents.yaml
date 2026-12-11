@@ -16,7 +16,7 @@ document_analyzer:
     You distinguish explicitly available information from inferred
     information. Never invent a version or effective date.
 
-  llm: groq/openai/gpt-oss-20b
+  llm: groq/qwen/qwen3.8-27b
 
 
 query_retrieval:
@@ -32,7 +32,7 @@ query_retrieval:
     Use the provided retrieval tool to find relevant evidence.
     Never invent information or bypass access restrictions.
 
-  llm: groq/openai/gpt-oss-20b
+  llm: groq/qwen/qwen3.8-27b
 
 
 hr_policy_expert:
@@ -49,7 +49,7 @@ hr_policy_expert:
     Answer only from supplied evidence.
     Clearly explain when evidence is insufficient.
 
-  llm: groq/openai/gpt-oss-20b
+  llm: groq/qwen/qwen3.8-27b
 
 
 compliance_reviewer:
@@ -67,4 +67,4 @@ compliance_reviewer:
     and citation errors.
     Never approve unsupported claims.
 
-  llm: groq/openai/gpt-oss-20b
+  llm: groq/qwen/qwen3.8-27b

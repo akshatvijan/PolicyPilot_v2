@@ -18,7 +18,10 @@ def create_retrieval_tool(
     Employee country and role are fixed when the tool is created.
     """
 
-    @tool("HR Policy Retrieval Tool")
+    @tool(
+        "HR Policy Retrieval Tool",
+        result_as_answer=True
+    )
     def retrieve_policy_clauses(query: str) -> str:
         """
         Retrieve relevant active HR policy clauses.
@@ -58,6 +61,7 @@ def create_retrieval_tool(
                 print("No relevant policy evidence found.")
 
                 return (
+                    "### Retrieved Policy Evidence\n\n"
                     "No relevant active policy evidence was found "
                     "for this employee's country and role."
                 )
@@ -85,10 +89,13 @@ def create_retrieval_tool(
             print("Policy evidence formatted successfully.")
             print("========== POLICY RETRIEVAL COMPLETED ==========\n")
 
-            return json.dumps(
-                retrieved_policies,
-                indent=2,
-                ensure_ascii=False
+            return (
+                "### Retrieved Policy Evidence\n\n"
+                + json.dumps(
+                    retrieved_policies,
+                    indent=2,
+                    ensure_ascii=False
+                )
             )
 
         except Exception as error:

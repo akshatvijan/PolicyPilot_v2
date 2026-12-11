@@ -352,6 +352,16 @@ def get_error_message(response):
         return response.text
 
 
+def is_manager_user(employee=None):
+    """Return True only when the logged-in user has the manager role."""
+
+    user = employee if employee is not None else st.session_state.get("employee")
+    if not isinstance(user, dict):
+        return False
+
+    return str(user.get("role", "")).strip().lower() == "manager"
+
+
 def metadata_to_dict(metadata):
     """Convert metadata response into a dictionary."""
 
@@ -433,7 +443,9 @@ def login_screen():
                         st.session_state.employee = result["employee"]
                         st.session_state.logged_in = True
                         st.session_state.messages = []
+                        st.session_state.pending_upload = None
                         st.session_state.current_page = "Chat"
+                        st.session_state.pop("navigation_radio", None)
 
                         st.success("Login successful!")
                         st.rerun()
@@ -490,9 +502,25 @@ def render_sidebar():
 
         st.markdown("### Navigation")
 
+        is_manager = is_manager_user(employee)
+        nav_options = (
+            ["Chat", "Upload", "Policy Management"]
+            if is_manager
+            else ["Chat"]
+        )
+
+        if st.session_state.current_page not in nav_options:
+            st.session_state.current_page = "Chat"
+
+        if (
+            "navigation_radio" in st.session_state
+            and st.session_state["navigation_radio"] not in nav_options
+        ):
+            st.session_state["navigation_radio"] = "Chat"
+
         selected_page = st.radio(
             "Go to",
-            ["Chat", "Upload", "Policy Management"],
+            nav_options,
             key="navigation_radio",
             label_visibility="collapsed"
         )
@@ -508,6 +536,7 @@ def render_sidebar():
             st.session_state.messages = []
             st.session_state.pending_upload = None
             st.session_state.current_page = "Chat"
+            st.session_state.pop("navigation_radio", None)
 
             st.rerun()
 
@@ -703,6 +732,10 @@ def chat_page():
 # ==========================================
 
 def upload_page():
+
+    if not is_manager_user():
+        st.error("Access denied: Only managers can upload HR policy documents.")
+        return
 
     show_hero(
         "Policy Document Upload",
@@ -960,6 +993,10 @@ def upload_page():
 
 def policy_management_page():
 
+    if not is_manager_user():
+        st.error("Access denied: Only managers can access policy management.")
+        return
+
     show_hero(
         "Policy Management",
         "Review policy uploads and their registration results."
@@ -1022,15 +1059,19 @@ if st.session_state.logged_in and st.session_state.employee:
     render_sidebar()
 
     current_page = st.session_state.current_page
+    is_manager = is_manager_user(st.session_state.employee)
 
     if current_page == "Chat":
         chat_page()
 
-    elif current_page == "Upload":
+    elif current_page == "Upload" and is_manager:
         upload_page()
 
-    elif current_page == "Policy Management":
+    elif current_page == "Policy Management" and is_manager:
         policy_management_page()
+
+    else:
+        chat_page()
 
 else:
     login_screen()
